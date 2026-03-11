@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Simulador de préstamos</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+:root{
+--azul:#0ea5e9;
+--azulOscuro:#0369a1;
+--celeste:#e0f2fe;
+--gris:#f8fafc;
+--borde:#e2e8f0;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#0284c7,#38bdf8);
+min-height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+/* HEADER */
+
+.barra-institucional{
+width:100%;
+background:#0ea5e9;
+display:flex;
+align-items:center;
+padding:10px 30px;
+}
+
+.logo-institucional{
+height:65px;
+}
+
+/* CONTENEDOR */
+
+.container{
+width:100%;
+max-width:1100px;
+background:white;
+border-radius:18px;
+padding:35px;
+margin:40px 20px;
+box-shadow:0 25px 60px rgba(0,0,0,0.25);
+}
+
+/* MENU */
+
+.menu{
+display:flex;
+justify-content:center;
+gap:15px;
+margin-bottom:30px;
+flex-wrap:wrap;
+}
+
+.menu a{
+text-decoration:none;
+background:var(--azul);
+color:white;
+padding:10px 18px;
+border-radius:30px;
+font-weight:600;
+}
+
+/* HEADER */
+
+.header{
+text-align:center;
+margin-bottom:20px;
+}
+
+.header h1{
+color:var(--azulOscuro);
+font-size:28px;
+}
+
+/* BOTON NUEVA SIMULACION */
+
+#nuevaSimulacion{
+display:none;
+margin:15px auto 25px auto;
+background:#64748b;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:8px;
+font-weight:600;
+cursor:pointer;
+}
+.leyenda-tabla{
+margin-top:15px;
+font-size:13px;
+color:#475569;
+background:#f1f5f9;
+padding:12px;
+border-radius:8px;
+border-left:4px solid #0ea5e9;
+}
+
+#nuevaSimulacion:hover{
+background:#475569;
+}
+
+/* FORM */
+
+.form-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.input-card{
+background:var(--gris);
+padding:20px;
+border-radius:12px;
+border:1px solid var(--borde);
+}
+
+label{
+font-weight:600;
+display:block;
+margin-bottom:6px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:1px solid var(--borde);
+font-size:15px;
+}
+
+button{
+margin-top:25px;
+width:100%;
+padding:15px;
+border:none;
+border-radius:12px;
+background:linear-gradient(90deg,#0284c7,#0ea5e9);
+color:white;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* RESULTADOS */
+
+.resultado-card{
+margin-top:35px;
+background:var(--celeste);
+padding:25px;
+border-radius:15px;
+border:1px solid #bae6fd;
+}
+
+.resultado-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:15px;
+}
+
+.resultado-item{
+background:white;
+padding:15px;
+border-radius:10px;
+text-align:center;
+border:1px solid var(--borde);
+}
+
+.resultado-item div{
+font-size:20px;
+color:var(--azul);
+font-weight:bold;
+}
+
+/* ANALISIS */
+
+.analisis{
+margin-top:30px;
+background:linear-gradient(135deg,#0369a1,#0284c7);
+color:white;
+padding:25px;
+border-radius:14px;
+font-size:15px;
+line-height:1.6;
+}
+
+/* TABLAS */
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:25px;
+}
+
+th{
+background:var(--azul);
+color:white;
+padding:12px;
+}
+
+td{
+padding:10px;
+text-align:center;
+border-bottom:1px solid var(--borde);
+}
+
+tr:nth-child(even){
+background:#f1f5f9;
+}
+
+.titulo-seccion{
+margin-top:40px;
+text-align:center;
+color:var(--azulOscuro);
+}
+
+/* GRAFICO */
+
+.grafico-container{
+display:flex;
+justify-content:center;
+margin-top:25px;
+}
+
+#grafico{
+width:320px !important;
+height:320px !important;
+}
+
+/* ALERTAS */
+
+#alerta{
+position:fixed;
+top:20px;
+left:50%;
+transform:translateX(-50%);
+z-index:9999;
+}
+
+.alerta{
+padding:16px;
+border-radius:10px;
+color:white;
+font-weight:600;
+margin-bottom:10px;
+}
+
+.alerta-warning{
+background:#f59e0b;
+}
+
+/* FOOTER */
+
+footer{
+width:100%;
+display:flex;
+justify-content:center;
+margin-top:-30px;
+margin-bottom:20px;
+}
+
+footer img{
+max-width:900px;
+width:90%;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="barra-institucional">
+<img src="logo2.png" class="logo-institucional">
+</header>
+
+<div id="alerta"></div>
+
+<div class="container">
+
+<div class="menu">
+<a href="index.html">Calculadora cuotas</a>
+<a href="prestamo.html">Simulador préstamos</a>
+</div>
+
+<div class="header">
+<h1>🏦 Simulador de préstamos</h1>
+
+</div>
+
+
+
+<div class="form-grid">
+
+<div class="input-card">
+<label>💰 Monto del préstamo</label>
+<input id="monto" placeholder="Ej: 500.000" oninput="formatearNumero(this)">
+</div>
+
+<div class="input-card">
+<label>📅 Cantidad de cuotas</label>
+<select id="cuotas">
+<option>6</option>
+<option>12</option>
+<option>18</option>
+<option>24</option>
+<option>36</option>
+<option>48</option>
+<option>60</option>
+</select>
+</div>
+
+<div class="input-card">
+<label>🏦 Tipo de entidad</label>
+<select id="tipoEntidad">
+<option value="110">Banco</option>
+<option value="160">Billetera electrónica</option>
+<option value="200">Financiera</option>
+</select>
+</div>
+
+</div>
+
+<button onclick="simular()">📊 Analizar préstamo</button>
+
+<div id="resultado" style="display:none">
+
+<div class="resultado-card">
+
+<div class="resultado-grid">
+
+<div class="resultado-item">
+<b>Cuota</b>
+<div id="cuota"></div>
+</div>
+
+<div class="resultado-item">
+<b>Total pagado</b>
+<div id="total"></div>
+</div>
+
+<div class="resultado-item">
+<b>Intereses</b>
+<div id="intereses"></div>
+</div>
+
+</div>
+
+</div>
+
+<div class="analisis" id="analisis"></div>
+
+<h2 class="titulo-seccion">Detalle de cuotas del préstamo</h2>
+
+<table id="tablaAmortizacion">
+<thead>
+<tr>
+<th>Cuota</th>
+<th>Pago</th>
+<th>Interés</th>
+<th>Capital</th>
+<th>Saldo</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<div class="grafico-container">
+<canvas id="grafico"></canvas>
+</div>
+
+<h2 class="titulo-seccion">Comparación con otras entidades financieras</h2>
+
+<table id="tablaComparacion">
+<thead>
+<tr>
+<th>Entidad</th>
+<th>Cuota estimada</th>
+<th>Total pagado</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<p class="leyenda-tabla">
+ℹ️ <b>Aclaración:</b> Los valores mostrados en esta simulación son estimativos y tienen fines orientativos. 
+Los resultados se calculan a partir de los datos ingresados y de una inflación mensual estimada, por lo que 
+pueden diferir de los valores reales ofrecidos por comercios o entidades financieras. Para conocer las 
+condiciones exactas de financiación, se recomienda consultar con la entidad o proveedor correspondiente.
+</p>
+</div>
+
+</div>
+
+<footer>
+<img src="Membretes2.png">
+</footer>
+
+<script>
+
+let grafico
+
+const entidades=[
+{nombre:"Banco Nación",tasa:110},
+{nombre:"Banco Provincia",tasa:115},
+{nombre:"Banco Galicia",tasa:130},
+{nombre:"Mercado Pago",tasa:150},
+{nombre:"Ualá",tasa:160},
+{nombre:"Naranja X",tasa:170},
+{nombre:"Financiera crédito rápido",tasa:200}
+]
+
+function formatearNumero(input){
+
+let valor=input.value.replace(/\./g,'').replace(/\D/g,'')
+
+if(valor===""){input.value="";return}
+
+input.value=Number(valor).toLocaleString("es-AR")
+
+}
+
+function alerta(msg){
+
+let cont=document.getElementById("alerta")
+
+let div=document.createElement("div")
+
+div.className="alerta alerta-warning"
+
+div.innerText=msg
+
+cont.appendChild(div)
+
+setTimeout(()=>div.remove(),4000)
+
+}
+
+function simular(){
+
+let monto=parseFloat(document.getElementById("monto").value.replace(/\./g,''))
+let cuotas=parseInt(document.getElementById("cuotas").value)
+
+if(!monto){
+alerta("Ingrese el monto del préstamo")
+return
+}
+
+let tasa=document.getElementById("tipoEntidad").value/100/12
+
+let cuota=(monto*tasa)/(1-Math.pow(1+tasa,-cuotas))
+let total=cuota*cuotas
+
+document.getElementById("cuota").innerText="$"+cuota.toLocaleString("es-AR",{maximumFractionDigits:2})
+document.getElementById("total").innerText="$"+total.toLocaleString("es-AR",{maximumFractionDigits:2})
+document.getElementById("intereses").innerText="$"+(total-monto).toLocaleString("es-AR",{maximumFractionDigits:2})
+
+crearTabla(monto,cuota,cuotas,tasa)
+comparar(monto,cuotas)
+crearGrafico(monto,total-monto)
+crearAnalisis(monto,cuotas,total)
+
+document.getElementById("resultado").style.display="block"
+document.getElementById("nuevaSimulacion").style.display="block"
+
+}
+
+function reiniciar(){
+
+document.getElementById("monto").value=""
+document.getElementById("cuotas").selectedIndex=0
+document.getElementById("tipoEntidad").selectedIndex=0
+
+document.querySelector("#tablaAmortizacion tbody").innerHTML=""
+document.querySelector("#tablaComparacion tbody").innerHTML=""
+
+document.getElementById("analisis").innerHTML=""
+
+document.getElementById("resultado").style.display="none"
+
+document.getElementById("nuevaSimulacion").style.display="none"
+
+if(grafico){
+grafico.destroy()
+}
+
+}
+
+function crearAnalisis(monto,cuotas,total){
+
+let interes=total-monto
+
+let mensaje=`<h3>📊 Análisis del préstamo</h3>
+Solicitar un préstamo de <b>$${monto.toLocaleString()}</b> en <b>${cuotas} cuotas</b> implica devolver aproximadamente <b>$${total.toLocaleString()}</b>.
+Los intereses representan alrededor de <b>$${interes.toLocaleString()}</b> del monto total. 
+Antes de contratar un crédito siempre es recomendable comparar distintas entidades financieras.`
+
+document.getElementById("analisis").innerHTML=mensaje
+
+}
+
+
+
+function crearTabla(monto,cuota,cuotas,tasa){
+
+let saldo=monto
+let tabla=document.querySelector("#tablaAmortizacion tbody")
+tabla.innerHTML=""
+
+for(let i=1;i<=cuotas;i++){
+
+let interes=saldo*tasa
+let capital=cuota-interes
+saldo-=capital
+
+tabla.innerHTML+=`
+<tr>
+<td>${i}</td>
+<td>$${cuota.toLocaleString()}</td>
+<td>$${interes.toLocaleString()}</td>
+<td>$${capital.toLocaleString()}</td>
+<td>$${saldo.toLocaleString()}</td>
+</tr>
+`
+
+
+
+
+}
+
+
+}
+
+function comparar(monto,cuotas){
+
+let tabla=document.querySelector("#tablaComparacion tbody")
+tabla.innerHTML=""
+
+entidades.forEach(e=>{
+
+let tasa=e.tasa/100/12
+let cuota=(monto*tasa)/(1-Math.pow(1+tasa,-cuotas))
+let total=cuota*cuotas
+
+tabla.innerHTML+=`
+<tr>
+<td>${e.nombre}</td>
+<td>$${cuota.toLocaleString()}</td>
+<td>$${total.toLocaleString()}</td>
+</tr>
+`
+
+})
+
+}
+
+function crearGrafico(capital,interes){
+
+const ctx=document.getElementById("grafico")
+
+if(grafico) grafico.destroy()
+
+grafico=new Chart(ctx,{
+type:"doughnut",
+data:{
+labels:["Capital","Intereses"],
+datasets:[{
+data:[capital,interes],
+backgroundColor:["#0284c7","#0ea5e9"]
+}]
+},
+options:{
+plugins:{
+legend:{position:"bottom"}
+}
+}
+})
+
+}
+
+</script>
+
+</body>
+</html>
+

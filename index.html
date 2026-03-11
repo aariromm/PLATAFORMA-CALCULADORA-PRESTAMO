@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Calculadora de financiación</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+:root{
+--azul:#0ea5e9;
+--azul-oscuro:#0369a1;
+--celeste:#e0f2fe;
+--gris:#f8fafc;
+--borde:#e2e8f0;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#0284c7,#38bdf8);
+min-height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+/* BARRA */
+
+.barra-institucional{
+width:100%;
+background:#0ea5e9;
+display:flex;
+align-items:center;
+padding:10px 30px;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.logo-institucional{
+height:65px;
+}
+
+/* CONTENEDOR */
+
+.container{
+width:100%;
+max-width:1100px;
+background:white;
+border-radius:18px;
+padding:35px;
+margin:40px 20px;
+box-shadow:0 25px 60px rgba(0,0,0,0.25);
+}
+
+.header{
+text-align:center;
+margin-bottom:25px;
+}
+
+.header h1{
+color:var(--azul-oscuro);
+font-size:30px;
+margin-bottom:6px;
+}
+
+.header p{
+color:#475569;
+}
+
+/* MENU */
+
+.menu{
+display:flex;
+justify-content:center;
+gap:15px;
+margin-bottom:30px;
+flex-wrap:wrap;
+}
+
+.menu a{
+text-decoration:none;
+background:var(--azul);
+color:white;
+padding:10px 18px;
+border-radius:30px;
+font-weight:600;
+}
+
+.menu a:hover{
+background:var(--azul-oscuro);
+}
+
+/* FORMULARIO */
+
+.form-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.input-card{
+background:var(--gris);
+padding:20px;
+border-radius:12px;
+border:1px solid var(--borde);
+}
+
+label{
+font-weight:600;
+display:block;
+margin-bottom:6px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:1px solid var(--borde);
+font-size:15px;
+}
+
+button{
+margin-top:25px;
+width:100%;
+padding:15px;
+border:none;
+border-radius:12px;
+background:linear-gradient(90deg,#0284c7,#0ea5e9);
+color:white;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* RESULTADOS */
+
+.resultado-card{
+margin-top:35px;
+background:var(--celeste);
+padding:25px;
+border-radius:15px;
+border:1px solid #bae6fd;
+}
+
+.decision{
+font-size:24px;
+text-align:center;
+padding:20px;
+border:3px dashed var(--azul-oscuro);
+border-radius:10px;
+background:white;
+margin-bottom:20px;
+}
+
+.resultado-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:15px;
+}
+
+.resultado-item{
+background:white;
+padding:15px;
+border-radius:10px;
+text-align:center;
+border:1px solid var(--borde);
+}
+
+.resultado-item div{
+font-size:20px;
+color:var(--azul);
+font-weight:bold;
+}
+
+/* TABLA */
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:25px;
+}
+
+th{
+background:var(--azul);
+color:white;
+padding:12px;
+}
+
+td{
+padding:10px;
+text-align:center;
+border-bottom:1px solid var(--borde);
+}
+
+tr:nth-child(even){
+background:#f1f5f9;
+}
+
+/* GRAFICO */
+
+.grafico-container{
+margin-top:35px;
+background:var(--gris);
+padding:20px;
+border-radius:12px;
+border:1px solid var(--borde);
+}
+
+/* EXPLICACION */
+
+.explicacion-box{
+margin-top:30px;
+background:linear-gradient(135deg,#0369a1,#0284c7);
+color:white;
+padding:25px;
+border-radius:14px;
+font-size:15px;
+line-height:1.6;
+}
+
+.explicacion-box h3{
+color:white;
+margin-bottom:10px;
+}
+
+.leyenda-tabla{
+margin-top:15px;
+font-size:13px;
+color:#475569;
+background:#f1f5f9;
+padding:12px;
+border-radius:8px;
+border-left:4px solid #0ea5e9;
+}
+.explicacion-box p{
+color:white;
+line-height:1.6;
+margin-bottom:8px;
+font-size:15px;
+}
+
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+/* ALERTAS */
+
+#alerta{
+position:fixed;
+top:20px;
+left:50%;
+transform:translateX(-50%);
+z-index:9999;
+}
+
+.alerta{
+padding:16px;
+border-radius:10px;
+color:white;
+font-weight:600;
+margin-bottom:10px;
+box-shadow:0 10px 30px rgba(0,0,0,0.25);
+}
+
+.alerta-error{
+background:#ef4444;
+}
+
+.alerta-warning{
+background:#f59e0b;
+}
+
+/* FOOTER */
+
+footer{
+width:100%;
+display:flex;
+justify-content:center;
+margin-top:-30px;
+margin-bottom:20px;
+}
+
+footer img{
+max-width:900px;
+width:90%;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="barra-institucional">
+<img src="logo2.png" class="logo-institucional">
+</header>
+
+<div id="alerta"></div>
+
+<div class="container">
+
+
+
+<div class="menu">
+<a href="index.html">Calculadora cuotas</a>
+<a href="prestamo.html">Simulador préstamos</a>
+</div>
+
+
+<div class="header">
+<h1>💳 Calculadora de financiación</h1>
+
+</div>
+
+
+<div class="form-grid">
+
+<div class="input-card">
+<label>💵 Precio de contado</label>
+<input id="contado" placeholder="Ej: 100.000" oninput="formatearNumero(this)">
+</div>
+
+<div class="input-card">
+<label>💳 Precio total en cuotas</label>
+<input id="cuotasTotal" placeholder="Ej: 120.000" oninput="formatearNumero(this)">
+</div>
+
+<div class="input-card">
+<label>📆 Cantidad de cuotas</label>
+<select id="cuotas">
+<option>3</option>
+<option>6</option>
+<option>9</option>
+<option>12</option>
+<option>18</option>
+<option>24</option>
+<option>36</option>
+<option>48</option>
+<option>60</option>
+</select>
+</div>
+
+<div class="input-card">
+<label>📉 Inflación mensual estimada (%)</label>
+<input value="2.9%" readonly>
+</div>
+
+</div>
+
+<button onclick="calcular()">📊 Analizar financiación</button>
+
+<div id="resultado" style="display:none">
+
+<div class="resultado-card">
+
+<div id="decision" class="decision"></div>
+
+<div class="resultado-grid">
+
+<div class="resultado-item">
+<b>Recargo</b>
+<div id="recargo"></div>
+</div>
+
+<div class="resultado-item">
+<b>Valor cuota</b>
+<div id="cuota"></div>
+</div>
+
+<div class="resultado-item">
+<b>Inflación</b>
+<div id="inflacionDato"></div>
+</div>
+
+<div class="resultado-item">
+<b>Interés real</b>
+<div id="interes"></div>
+</div>
+
+</div>
+
+</div>
+
+<table id="tabla">
+
+<thead>
+<tr>
+<th>Cuota</th>
+<th>Valor nominal</th>
+<th>Valor ajustado</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+<div class="grafico-container">
+<canvas id="grafico"></canvas>
+</div>
+
+<div id="explicacionBox" class="explicacion-box"></div>
+
+<p class="leyenda-tabla">
+ℹ️ <b>Aclaración:</b> Los valores mostrados en esta simulación son estimativos y tienen fines orientativos. 
+Los resultados se calculan a partir de los datos ingresados y de una inflación mensual estimada, por lo que 
+pueden diferir de los valores reales ofrecidos por comercios o entidades financieras. Para conocer las 
+condiciones exactas de financiación, se recomienda consultar con la entidad o proveedor correspondiente.
+</p>
+
+</div>
+
+
+</div>
+
+<footer>
+<img src="Membretes2.png">
+</footer>
+
+<script>
+
+let inflacionGlobal=2.9
+let grafico
+
+function formatearNumero(input){
+
+let valor=input.value.replace(/\./g,'').replace(/\D/g,'')
+
+if(valor===""){
+input.value=""
+return
+}
+
+input.value=Number(valor).toLocaleString("es-AR")
+
+}
+
+function mostrarAlerta(mensaje,tipo="error"){
+
+let contenedor=document.getElementById("alerta")
+
+let alerta=document.createElement("div")
+
+alerta.className="alerta alerta-"+tipo
+
+alerta.innerText=mensaje
+
+contenedor.appendChild(alerta)
+
+setTimeout(()=>{alerta.remove()},4000)
+
+}
+
+function calcular(){
+
+let contado=parseFloat(document.getElementById("contado").value.replace(/\./g,''))
+let total=parseFloat(document.getElementById("cuotasTotal").value.replace(/\./g,''))
+let cuotas=parseInt(document.getElementById("cuotas").value)
+
+if(!contado || !total){
+mostrarAlerta("Completá todos los campos","warning")
+return
+}
+
+if(total<contado){
+mostrarAlerta("El precio en cuotas no puede ser menor al de contado")
+return
+}
+
+let cuota=total/cuotas
+let inflacion=inflacionGlobal/100
+let valorReal=0
+
+let tabla=document.querySelector("#tabla tbody")
+tabla.innerHTML=""
+
+for(let i=1;i<=cuotas;i++){
+
+let ajustado=cuota/Math.pow(1+inflacion,i)
+
+valorReal+=ajustado
+
+tabla.innerHTML+=`
+<tr>
+<td>${i}</td>
+<td>$${cuota.toLocaleString("es-AR")}</td>
+<td>$${ajustado.toLocaleString("es-AR",{maximumFractionDigits:2})}</td>
+</tr>
+`
+
+}
+
+document.getElementById("cuota").innerText="$"+cuota.toLocaleString("es-AR")
+document.getElementById("inflacionDato").innerText=inflacionGlobal+"%"
+document.getElementById("recargo").innerText=((total-contado)/contado*100).toFixed(2)+"%"
+document.getElementById("interes").innerText=((valorReal-contado)/contado*100).toFixed(2)+"%"
+
+let decision
+
+if(valorReal<contado){
+decision="💰 Conviene pagar en cuotas"
+}else{
+decision="💰 Conviene pagar de contado"
+}
+
+document.getElementById("decision").innerText=decision
+
+crearGrafico(contado,valorReal)
+
+generarExplicacion(contado,total,cuotas,valorReal)
+
+document.getElementById("resultado").style.display="block"
+
+}
+
+function crearGrafico(contado,cuotas){
+
+const ctx=document.getElementById("grafico")
+
+if(grafico){grafico.destroy()}
+
+grafico=new Chart(ctx,{
+type:"bar",
+data:{
+labels:["Contado","Cuotas valor real"],
+datasets:[{
+data:[contado,cuotas],
+backgroundColor:["#0284c7","#0ea5e9"]
+}]
+},
+options:{plugins:{legend:{display:false}}}
+})
+
+}
+
+function generarExplicacion(contado,total,cuotas,valorReal){
+
+let recargo=((total-contado)/contado*100).toFixed(2)
+
+let decisionTexto = valorReal < contado 
+? "conviene pagar en cuotas"
+: "conviene pagar de contado"
+
+let texto = `
+<h3>📊 Análisis del financiamiento</h3>
+
+<p>El producto tiene un precio de contado de <b>$${contado.toLocaleString("es-AR")}</b> y un precio financiado de <b>$${total.toLocaleString("es-AR")}</b>, lo que implica un recargo aproximado del <b>${recargo}%</b>.</p>
+
+<p>Según la simulación con una inflación estimada del <b>${inflacionGlobal}% mensual</b>, el valor real de las cuotas a lo largo del tiempo equivale aproximadamente a <b>$${valorReal.toLocaleString("es-AR",{maximumFractionDigits:2})}</b>.</p>
+
+<p>La tabla muestra cómo cada cuota pierde valor con el tiempo debido a la inflación, mientras que el gráfico compara el costo real del financiamiento con el pago al contado.</p>
+
+<p><b>Conclusión:</b> En este caso <b>${decisionTexto}</b>, considerando el efecto de la inflación sobre el dinero en el tiempo.</p>
+`
+
+document.getElementById("explicacionBox").innerHTML=texto
+
+}
+
+</script>
+
+</body>
+</html>
